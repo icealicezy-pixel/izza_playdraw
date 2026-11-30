@@ -1,0 +1,502 @@
+cat << 'EOF' > index.html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Gambar & Tantangan Harian</title>
+  <style>
+    :root {
+      --bg: #fdf6f8;
+      --card: #ffffff;
+      --primary: #ff7aa2;
+      --primary-dark: #e85d88;
+      --success: #4cd195;
+      --text: #3d354b;
+      --muted: #8c829b;
+      --gold: #ffbe3d;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      color: var(--primary-dark);
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .sound-toggle {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1.5px solid #f0dbe3;
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(255, 122, 162, 0.12);
+    }
+
+    .theme-box {
+      background: #fff5f8;
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(255, 122, 162, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-checkin {
+      background: var(--success);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(76, 209, 149, 0.35);
+      margin-top: 12px;
+    }
+
+    .btn-checkin:disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .streak-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .streak-count {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #f1e8ec;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--gold));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .badge {
+      background: #f8f6fa;
+      border: 2px solid #ece7f2;
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+      opacity: 0.45;
+      filter: grayscale(100%);
+      transition: all 0.3s ease;
+    }
+
+    .badge.unlocked {
+      opacity: 1;
+      filter: grayscale(0%);
+      background: #fffdf5;
+      border-color: var(--gold);
+      box-shadow: 0 4px 12px rgba(255, 190, 61, 0.25);
+      transform: scale(1.03);
+    }
+
+    .badge-icon {
+      font-size: 2.1rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .badge-title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: block;
+    }
+
+    .badge-days {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Ide Gambar & Tantangan</h1>
+    <p>Acak tema gambarmu, selesaikan tantangan harian, dan kumpulkan medali.</p>
+    <button class="sound-toggle" id="soundBtn" onclick="toggleSound()">Suara: Aktif</button>
+  </header>
+
+  <div class="card">
+    <div class="theme-box" id="themeDisplay">
+      Klik tombol di bawah untuk mengacak tema gambar.
+    </div>
+    <button class="btn btn-primary" onclick="generateTheme()">Acak Tema Menggambar</button>
+  </div>
+
+  <div class="card">
+    <div class="streak-header">
+      <div>
+        <strong>Tantangan Harian</strong>
+        <div style="font-size: 0.85rem; color: var(--muted);" id="nextTargetText">Target lencana berikutnya: 3 hari berturut-turut</div>
+      </div>
+      <div class="streak-count"><span id="streakNum">0</span> Hari</div>
+    </div>
+
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+
+    <button class="btn btn-checkin" id="checkinBtn" onclick="completeToday()">
+      Aku Sudah Menggambar Hari Ini
+    </button>
+  </div>
+
+  <div class="card">
+    <strong>Koleksi Medali & Lencana</strong>
+    <div class="badges-grid" id="badgesGrid"></div>
+    <div class="footer-actions">
+      <button class="link-btn" onclick="resetProgress()">Reset progres dari awal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function loadStorage(key, fallback) {
+    try {
+      const value = localStorage.getItem(key);
+      return value !== null ? value : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function saveStorage(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (err) {
+      // Abaikan jika penyimpanan diblokir browser
+    }
+  }
+
+  function removeStorage(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (err) {
+      // Abaikan jika penyimpanan diblokir browser
+    }
+  }
+
+  function getAudioContext() {
+    try {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundBtn').innerText = soundEnabled ? 'Suara: Aktif' : 'Suara: Mati';
+    if (soundEnabled) {
+      playSound('roll');
+    }
+  }
+
+  function playSound(type) {
+    if (!soundEnabled) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+
+    if (type === 'roll') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.12);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } else if (type === 'checkin') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.1);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    } else if (type === 'badge') {
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+        gain.gain.setValueAtTime(0.22, now + idx * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.3);
+        osc.start(now + idx * 0.12);
+        osc.stop(now + idx * 0.12 + 0.3);
+      });
+    }
+  }
+
+  const subjects = [
+    'Kucing gemuk', 'Penyihir cilik', 'Robot ramah', 'Naga bayi',
+    'Rubah berekor sembilan', 'Kelinci astronot', 'Peri bunga',
+    'Beruang kutub', 'Hantu lucu', 'Putri duyung', 'Anak anjing detektif'
+  ];
+
+  const actions = [
+    'sedang minum boba', 'membaca buku sihir', 'terbang naik sapu',
+    'memasak kue stroberi', 'bermain gitar', 'tidur di atas awan',
+    'menanam bunga matahari', 'memegang payung warna-warni', 'melukis pelangi'
+  ];
+
+  const settings = [
+    'di bawah hujan bintang', 'di dalam cangkir teh raksasa', 'di hutan jamur menyala',
+    'di atas bulan sabit', 'di toko roti ajaib', 'di taman bunga sakura',
+    'dengan gaya chibi imut', 'dengan nuansa warna pastel'
+  ];
+
+  const milestones = [
+    { days: 3, title: 'Pemula Rajin', icon: '🥉' },
+    { days: 5, title: 'Tangan Kreatif', icon: '🥈' },
+    { days: 9, title: 'Pelukis Tekun', icon: '🥇' },
+    { days: 12, title: 'Seniman Muda', icon: '🎨' },
+    { days: 15, title: 'Bintang Kanvas', icon: '🌟' },
+    { days: 18, title: 'Master Ilustrasi', icon: '👑' }
+  ];
+
+  let streak = parseInt(loadStorage('draw_streak', '0'), 10) || 0;
+  let lastDate = loadStorage('draw_last_date', '') || null;
+
+  function formatDateOffset(offsetDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function validateStreak() {
+    const today = formatDateOffset(0);
+    const yesterday = formatDateOffset(-1);
+    if (lastDate && lastDate !== today && lastDate !== yesterday) {
+      streak = 0;
+      saveStorage('draw_streak', '0');
+    }
+  }
+
+  function generateTheme() {
+    playSound('roll');
+    const display = document.getElementById('themeDisplay');
+    display.style.transform = 'scale(0.96)';
+    setTimeout(() => {
+      const s = subjects[Math.floor(Math.random() * subjects.length)];
+      const a = actions[Math.floor(Math.random() * actions.length)];
+      const st = settings[Math.floor(Math.random() * settings.length)];
+      display.innerText = `${s} ${a} ${st}`;
+      display.style.transform = 'scale(1)';
+    }, 120);
+  }
+
+  function completeToday() {
+    const today = formatDateOffset(0);
+    if (lastDate === today) return;
+
+    streak += 1;
+    lastDate = today;
+
+    saveStorage('draw_streak', String(streak));
+    saveStorage('draw_last_date', lastDate);
+
+    const unlockedNow = milestones.find((m) => m.days === streak);
+    if (unlockedNow) {
+      playSound('badge');
+      setTimeout(() => {
+        alert(`Selamat! Kamu menggambar ${streak} hari berturut-turut dan membuka lencana "${unlockedNow.title}" (${unlockedNow.icon}).`);
+      }, 180);
+    } else {
+      playSound('checkin');
+    }
+
+    renderUI();
+  }
+
+  function renderUI() {
+    validateStreak();
+    document.getElementById('streakNum').innerText = String(streak);
+
+    const btn = document.getElementById('checkinBtn');
+    if (lastDate === formatDateOffset(0)) {
+      btn.disabled = true;
+      btn.innerText = 'Hebat, Kamu Sudah Check-in Hari Ini';
+    } else {
+      btn.disabled = false;
+      btn.innerText = 'Aku Sudah Menggambar Hari Ini';
+    }
+
+    const percentage = Math.min((streak / 18) * 100, 100);
+    document.getElementById('progressFill').style.width = `${percentage}%`;
+
+    const nextM = milestones.find((m) => m.days > streak);
+    document.getElementById('nextTargetText').innerText = nextM
+      ? `Target lencana berikutnya: ${nextM.days} hari berturut-turut`
+      : 'Semua lencana utama sudah terbuka.';
+
+    const grid = document.getElementById('badgesGrid');
+    grid.innerHTML = '';
+    milestones.forEach((m) => {
+      const isUnlocked = streak >= m.days;
+      const badgeEl = document.createElement('div');
+      badgeEl.className = `badge ${isUnlocked ? 'unlocked' : ''}`;
+      badgeEl.innerHTML = `
+        <span class="badge-icon">${m.icon}</span>
+        <span class="badge-title">${m.title}</span>
+        <span class="badge-days">${m.days} Hari</span>
+      `;
+      grid.appendChild(badgeEl);
+    });
+  }
+
+  function resetProgress() {
+    if (confirm('Yakin ingin mengulang hitungan hari dari 0?')) {
+      streak = 0;
+      lastDate = null;
+      removeStorage('draw_streak');
+      removeStorage('draw_last_date');
+      renderUI();
+    }
+  }
+
+  renderUI();
+</script>
+
+</body>
+</html>
